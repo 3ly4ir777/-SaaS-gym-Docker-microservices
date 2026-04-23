@@ -1,0 +1,38 @@
+services:
+  # Servicio de Base de Datos
+  db-gym:
+    image: mysql:8
+    container_name: mysql_gym
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: gym_auth_db
+    ports:
+      - "3306:3306" # Para que puedas ver la DB desde tu compu con DBeaver o Workbench
+    networks:
+      - red-gym
+
+
+  # Tu Backend de Autenticación
+  auth-service:
+    build: .
+    container_name: auth_backend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./auth-service:/usr/src/app # Esto sincroniza tu código local con el contenedor
+      - /usr/src/app/node_modules    # Evita que se borren los módulos instalados
+    environment:
+      DB_HOST: db-gym # ¡Ojo aquí! Usamos el nombre del servicio, no localhost
+      DB_USER: root
+      DB_PASS: root_password
+      DB_NAME: gym_auth_db
+    depends_on:
+      - db-gym
+    networks:
+      - red-gym
+
+
+networks:
+  red-gym:
+    driver: bridge
